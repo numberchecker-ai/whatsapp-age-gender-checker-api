@@ -6,7 +6,7 @@ The **WhatsApp Profile Checker API** accepts a text file of phone numbers, creat
 - **API documentation:** https://docs.numberchecker.ai/whatsapp-bulk-number-checker-avatar
 - **API base URL:** `https://api.numberchecker.ai`
 - **Authentication:** `X-API-Key`
-- **Get an API key:** https://platform.numberchecker.ai
+- **Get an API key:** https://platform.numberchecker.ai?utm_source=github&utm_medium=referral&utm_campaign=numberchecker-ai_whatsapp-age-gender-checker-api
 
 > [!NOTE]
 > This repository covers the standalone product code `ws_avatar` only. Other product codes are outside its scope.
@@ -18,11 +18,8 @@ The **WhatsApp Profile Checker API** accepts a text file of phone numbers, creat
 | Product code | `ws_avatar` |
 | Input | Text file, one phone per line |
 | Processing mode | Asynchronous bulk task |
-| Minimum batch | 500 identifiers |
 | Maximum batch | 10,000,000 identifiers |
-| Export fields | `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `skin_color` |
-
-The current catalog notes: The live sample previously contained a duplicate number header; the catalog normalizes it to one canonical number field.
+| Export fields | `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `isb`, `skin_color` |
 
 ## Workflow
 
@@ -42,11 +39,11 @@ Task states are `pending`, `processing`, `exported`, and `failed`. Download the 
 
 ## Input and output
 
-Provide one phone number per line in international E.164 format, including the country code. The exported fields are: `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `skin_color`.
+Provide one phone number per line in international E.164 format, including the country code. The exported fields are: `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `isb`, `skin_color`.
 
 ## Errors and safe integration
 
-Typical responses include `400` invalid input, `401` invalid API key, `402` insufficient balance, `404` unknown task, `413` oversized upload, and `500` temporary server error. Retry transient `500` responses with capped backoff; correct the input or credentials before retrying other errors. Read keys from `NUMBERCHECKER_API_KEY` and never expose them in browser code or source control. Process only identifiers you are authorized to verify.
+Typical responses include `400` invalid input, `401` invalid API key, `402` insufficient balance, `404` unknown task, `413` oversized upload, and `500` temporary server error. Retry idempotent status reads with capped backoff when appropriate. Do not blindly resubmit task creation after a timeout or server error: the original task may already exist. Correct invalid input or credentials before retrying. Read keys from `NUMBERCHECKER_API_KEY` and never expose them in browser code or source control. Process only identifiers you are authorized to verify.
 
 ## Runnable examples
 
@@ -87,4 +84,14 @@ See the [NumberChecker pricing page](https://numberchecker.ai/pricing). This rep
 
 NumberChecker is not affiliated with the third-party service named by this product family. Use this API only for authorized processing and comply with applicable privacy laws and platform terms.
 
-*Last reviewed: 2026-08-18 · Maintained by NumberChecker.*
+*Last reviewed: 2026-10-30 · Maintained by NumberChecker.*
+
+## Export header verified 2026-10-30
+
+Current sample CSV columns, in order: `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `isb`, `skin_color`. Preserve case, order, spaces and duplicate column names. Use positional CSV parsing when duplicate headers are present; a dictionary keyed only by header name would lose a column.
+
+## Upload and billing limits verified 2026-10-30
+
+- `ws_avatar`: upload 1–10,000,000 entries; minimum billable quantity 500.
+
+Upload minimum and minimum billable quantity are different. A smaller accepted upload can still be billed at the stated minimum; a wholly failed task with zero processed entries is not charged a minimum. A billable quantity of 0 means no billing floor. Check current pricing before submitting.

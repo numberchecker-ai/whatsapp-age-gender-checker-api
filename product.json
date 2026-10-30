@@ -35,7 +35,7 @@
     {
       "type": "ws_avatar",
       "name": "Profile Checker",
-      "min": 500,
+      "min": 1,
       "max": 10000000,
       "fields": [
         "number",
@@ -45,13 +45,16 @@
         "category",
         "gender",
         "hair_color",
+        "isb",
         "skin_color"
       ],
-      "fields_note": "The live sample previously contained a duplicate number header; the catalog normalizes it to one canonical number field."
+      "fields_note": "CSV header read from the current signed-in sample endpoint on 2026-10-30; preserve exact order and duplicate names.",
+      "min_billable_numbers": 500,
+      "available": true
     }
   ],
   "pricing_url": "https://numberchecker.ai/pricing",
   "maintainer": "NumberChecker",
   "license": "MIT",
-  "last_reviewed": "2026-08-18"
+  "last_reviewed": "2026-10-30"
 }
